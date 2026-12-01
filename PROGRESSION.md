@@ -2,7 +2,7 @@
 
 ## Resume note (2026-11-24)
 
-**Since 4.5.8 (01/12, not tagged):** manual chapter "Recognising a fault"
+**Released as v4.5.9 (01/12):** manual chapter "Recognising a fault"
 (EN/FR/NL), figures from docs/manuel/figures_lecture.py (synthetic, MM
 colours); manuals 40/40/41 pages.
 

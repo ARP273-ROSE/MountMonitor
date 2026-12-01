@@ -6,7 +6,7 @@ behaviour changes, the patch number when only a defect is fixed.
 
 Figures quoted below were measured on real sessions, not estimated.
 
-## Unreleased
+## 4.5.9 — 2026-12-01
 
 - Manual: new chapter *Recognising a fault*, illustrated with signatures drawn
   in MountMonitor's colours (healthy night, worm periodic error, backlash in RA
