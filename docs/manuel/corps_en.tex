@@ -296,6 +296,10 @@ of common mounts fall.
 A sharp peak at a stable period marks a periodic error. A flat spectrum means
 there is no detectable one --- the case of 10Micron mounts after correction.
 Broad, wandering peaks are noise, usually wind.
+A slightly oval worm adds \textbf{harmonics} at half and a third of its
+period. The amplitude shown is the \emph{peak}: the star travels twice as far.
+What a periodic error costs on an exposure is worked out in
+chapter~\ref{ch:signatures}.
 
 The FFT window is described in chapter~\ref{ch:fftwin}.
 
@@ -899,6 +903,166 @@ wrong, not the mount. \\
 \bottomrule
 \end{tabularx}
 \end{center}
+
+Mechanical faults and their signatures on the screen are illustrated in
+chapter~\ref{ch:signatures}.
+
+% ─────────────────────────────────────────────────────────────────
+\chapter{Recognising a fault}
+\label{ch:signatures}
+
+Chapter~\ref{ch:errors} lists what degrades tracking; this one shows what
+each cause looks like on the screen, and what it costs on an image. The
+examples are synthetic signals of known cause, drawn in MountMonitor's
+colours: magenta RA, red DEC, blue rolling $\sigma$, white seismometer, green
+tolerance.
+
+\section{What an arcsecond is worth on your images}
+
+A deviation can only be judged against the image scale, which depends on the
+focal length and the pixel size:
+
+\begin{formula}
+\[
+\text{image scale (\arcsec/pixel)} = 206.265 \times
+\frac{\text{pixel (µm)}}{\text{focal length (mm)}}
+\]
+With 3.76~µm pixels: 0.39\arcsec/pixel at 2000~mm, 0.78 at 1000~mm, 1.55 at
+500~mm.
+\end{formula}
+
+\textbf{Jitter} does not add its size to the star: it adds
+\emph{in quadrature} to the seeing. That is why a modest jitter goes
+unnoticed.
+
+\begin{formula}
+\[
+\text{FWHM}_{\text{image}} = \sqrt{\text{FWHM}_{\text{seeing}}^2 + (2.355\,\sigma)^2}
+\]
+Under 3\arcsec{} seeing: $\sigma = 0.3\arcsec$ gives 3.08\arcsec{} (+3~\%),
+$\sigma = 0.5\arcsec$ gives 3.22\arcsec{} (+7~\%), $\sigma = 1\arcsec$ gives
+3.81\arcsec{} (+27~\%). As long as the jitter stays below a sixth of the
+seeing, the star grows by less than 10~\%.
+\end{formula}
+
+A \textbf{periodic error} moves the star during the exposure, the more so as
+the exposure is long compared with the period:
+
+\begin{formula}
+\[
+\text{maximum smear} = 2A \,\sin\!\left(\pi \,\frac{t}{P}\right)
+\qquad (t \le P/2)
+\]
+$A$ is the peak amplitude read in the FFT window, $P$ the period, $t$ the
+exposure. For $A = 1.5\arcsec$ and $P = 480$~s: 1.15\arcsec{} over a 60~s
+exposure, 2.77\arcsec{} over 180~s. Beyond $P/2$ the smear is $2A$, the whole
+peak-to-peak.
+\end{formula}
+
+\section{A healthy night}
+
+\capture{en-sig-normal.pdf}
+
+A staircase: each dither moves the curve, which then holds its new position.
+The rolling $\sigma$ rises briefly at each step --- its window straddles the
+move --- then falls back to the same base level, here 0.2\arcsec. Nothing
+else leaves the tolerance, and the FFT window shows no sharp peak. That base
+level, between the steps, is what makes the rating.
+
+\section{Worm periodic error}
+
+\capture{en-sig-vis.pdf}
+
+A regular oscillation in RA, with the same period all night. In the FFT
+window, a sharp peak at the worm period, often with weaker
+\textbf{harmonics} at $P/2$ and $P/3$: a slightly oval worm turns twice per
+revolution. The amplitude shown is the \emph{peak}; the star's total travel is
+twice that.
+
+\begin{tip}
+To see a period $P$, analyse at least $3P$ to $4P$ (the \emph{Analysed}
+setting). Over a shorter span, long periods are not resolved: the spectrum
+makes a broad hump rising to the right, with no peak. That is not a fault of
+the mount, only a lack of data.
+\end{tip}
+
+Remedy: the mount's periodic error correction (PEC), recorded with the
+maker's tool, or autoguiding.
+
+\section{Mechanical backlash}
+
+\capture{en-sig-jeu.pdf}
+
+\textbf{In RA} (top, zoomed on 40~s): the axis suddenly runs ahead, at about
+twice the sidereal rate, gains some ten arcseconds in one second, then the
+servo pulls it back in three seconds with a slight overshoot. Everything has
+settled within about ten seconds. Nothing on the seismometer at the same
+moment: the cause is inside the mount. Once, it is an accident; repeated, it
+is mechanical. This exact profile was recorded in 2020 on a GM3000; the
+cause, in the backlash system, was fixed by the maker.
+
+\textbf{In DEC} (bottom): after a dither in the opposite direction to the
+previous one, the axis does not reach its new position at once. It stays
+short, then creeps in over one to two minutes. Dithers in the same direction
+as the previous one are clean.
+
+Remedy: in DEC, a slight deliberate imbalance keeps the gears in contact;
+some sequencers (NINA among them) can dither in RA only. If the fault persists,
+report it to the maker (section~\ref{sec:dossier}).
+
+\section{Wind and vibration}
+
+\capture{en-sig-vent.pdf}
+
+Random bursts, in RA and DEC together, \emph{at the same moment} as the
+seismometer. The rolling $\sigma$ rises during the gust, then falls back to
+its base level. The FFT window shows broad peaks that change from one minute to
+the next. This is not the mount: shelter, windbreak, a shorter or heavier
+tube, or simply exposures to discard.
+
+Without a seismometer, the test is still simultaneity: a gust acts on both
+axes together, a mechanical fault of one axis on that axis alone.
+
+\section{Cable snag}
+
+\capture{en-sig-cable.pdf}
+
+A drift that \emph{accelerates} --- the cable tightens as the axis turns ---
+then a sudden return, often with a small oscillation, when it slips or lets
+go. The giveaway: it happens again at the same hour angle, night after night,
+on the same target. Remedy: leave slack, route the cables close to the axes, or
+through the mount.
+
+\section{Imbalance}
+
+A mount with encoders such as a 10Micron compensates a moderate imbalance,
+and tracking shows almost nothing of it. It shows rather on one side of the
+meridian only: higher jitter, dithers that overshoot or take longer to settle
+(``unsettled'' in the report). Compare, in the night report, the targets
+taken before and after the meridian flip. Remedy: rebalance both axes, with
+the instrument and accessories in place.
+
+\section{Building a case}
+\label{sec:dossier}
+
+A recurring fault is proven with recordings, not with an impression. Keep,
+for each night concerned:
+
+\begin{itemize}
+  \item the session files (\texttt{.dat}, \texttt{.dti}, \texttt{.fft},
+  \texttt{.env}, \texttt{.log}) and the night report;
+  \item the exported graphs, which show the event as it was seen;
+  \item the time of each event, to the second, taken from the mount: the maker
+  will find it in its own log;
+  \item the wind, the temperature, anything touched or moved that evening;
+  \item a comparison night without the fault, if possible.
+\end{itemize}
+
+\begin{info}
+Several signatures of the same shape, at precise times, over several nights,
+are worth more than a long explanation. That is how the cause of the
+GM3000 backlash mentioned above could be found.
+\end{info}
 
 % ─────────────────────────────────────────────────────────────────
 \chapter{The files and the night report}

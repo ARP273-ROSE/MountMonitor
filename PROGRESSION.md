@@ -2,6 +2,10 @@
 
 ## Resume note (2026-11-24)
 
+**Since 4.5.8 (01/12, not tagged):** manual chapter "Recognising a fault"
+(EN/FR/NL), figures from docs/manuel/figures_lecture.py (synthetic, MM
+colours); manuals 40/40/41 pages.
+
 **Released as v4.5.8 (24/11, evening):** FFT period domain drawn in
 increasing order and thinned on log(period) bins: pyqtgraph's clip-to-view
 and peak downsampling assume increasing, evenly spaced x, and drew vertical

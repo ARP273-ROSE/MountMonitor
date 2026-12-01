@@ -308,6 +308,10 @@ les périodes de vis des montures courantes.
 Un pic net à une période stable désigne une erreur périodique. Un spectre plat
 signifie qu'il n'y en a pas de décelable --- le cas des 10Micron après
 correction. Des pics larges et mouvants sont du bruit, du vent le plus souvent.
+Une vis légèrement ovale ajoute des \textbf{harmoniques} à la moitié et au
+tiers de sa période. L'amplitude affichée est la \emph{crête} : la course de
+l'étoile est le double. Ce qu'une erreur périodique coûte sur une pose est
+calculé au chapitre~\ref{ch:signatures}.
 
 La fenêtre FFT est décrite au chapitre~\ref{ch:fftwin}.
 
@@ -937,6 +941,167 @@ c'est souvent la lecture qui est fausse, pas la monture. \\
 \bottomrule
 \end{tabularx}
 \end{center}
+
+Les défauts mécaniques et leurs signatures à l'écran sont illustrés au
+chapitre~\ref{ch:signatures}.
+
+% ─────────────────────────────────────────────────────────────────
+\chapter{Reconnaître un défaut}
+\label{ch:signatures}
+
+Le chapitre~\ref{ch:errors} énumère ce qui dégrade le suivi ; celui-ci montre
+à quoi chaque cause ressemble à l'écran, et ce qu'elle coûte sur une image.
+Les exemples sont des signaux synthétiques de cause connue, tracés aux
+couleurs de MountMonitor : magenta l'AD, rouge la DÉC, bleu le $\sigma$
+glissant, blanc le sismomètre, vert la tolérance.
+
+\section{Ce que vaut une seconde d'arc sur vos images}
+
+Un écart ne se juge qu'à l'échelle de l'image. L'échantillonnage dépend de
+la focale et de la taille des pixels :
+
+\begin{formula}
+\[
+\text{échantillonnage (\arcsec/pixel)} = 206{,}265 \times
+\frac{\text{pixel (µm)}}{\text{focale (mm)}}
+\]
+Avec des pixels de 3,76~µm : 0,39\arcsec/pixel à 2000~mm, 0,78 à 1000~mm,
+1,55 à 500~mm.
+\end{formula}
+
+Le \textbf{jitter} n'ajoute pas son écart à la taille de l'étoile : il
+s'ajoute \emph{quadratiquement} à la turbulence. C'est pourquoi un jitter
+modeste passe inaperçu.
+
+\begin{formula}
+\[
+\text{FWHM}_{\text{image}} = \sqrt{\text{FWHM}_{\text{seeing}}^2 + (2{,}355\,\sigma)^2}
+\]
+Sous un seeing de 3\arcsec : $\sigma = 0{,}3\arcsec$ donne 3,08\arcsec{}
+(+3~\%), $\sigma = 0{,}5\arcsec$ donne 3,22\arcsec{} (+7~\%),
+$\sigma = 1\arcsec$ donne 3,81\arcsec{} (+27~\%). Tant que le jitter reste
+sous le sixième du seeing, l'étoile grossit de moins de 10~\%.
+\end{formula}
+
+Une \textbf{erreur périodique} déplace l'étoile pendant la pose, d'autant plus
+que la pose est longue devant la période :
+
+\begin{formula}
+\[
+\text{étalement maximal} = 2A \,\sin\!\left(\pi \,\frac{t}{P}\right)
+\qquad (t \le P/2)
+\]
+$A$ amplitude crête lue dans la fenêtre FFT, $P$ période, $t$ durée de pose.
+Pour $A = 1{,}5\arcsec$ et $P = 480$~s : 1,15\arcsec{} sur une pose de 60~s,
+2,77\arcsec{} sur 180~s. Au-delà de $P/2$, l'étalement vaut $2A$, la
+crête-à-crête entière.
+\end{formula}
+
+\section{Une nuit saine}
+
+\capture{fr-sig-normal.pdf}
+
+Un escalier : chaque dither déplace la courbe, qui tient ensuite sa nouvelle
+position. Le $\sigma$ glissant monte brièvement à chaque marche --- sa fenêtre
+enjambe le mouvement --- puis retombe au même niveau de base, ici
+0,2\arcsec. Rien d'autre ne sort de la tolérance, et la fenêtre FFT ne montre
+aucun pic net. C'est ce niveau de base, entre les marches, qui fait la note.
+
+\section{Erreur périodique de vis}
+
+\capture{fr-sig-vis.pdf}
+
+Une oscillation régulière en AD, de même période toute la nuit. Dans la
+fenêtre FFT, un pic net à la période de la vis, souvent accompagné de ses
+\textbf{harmoniques} à $P/2$ et $P/3$, plus faibles : une vis légèrement
+ovale tourne deux fois par tour. L'amplitude lue est la \emph{crête} ; la
+course totale de l'étoile est le double.
+
+\begin{tip}
+Pour voir une période $P$, analyser au moins $3P$ à $4P$ (réglage
+\emph{Durée analysée}). Sur une durée plus courte, les longues périodes ne
+sont pas résolues : le spectre forme une large bosse qui monte vers la droite,
+sans pic. Ce n'est pas un défaut de la monture, c'est un manque de données.
+\end{tip}
+
+Remède : la correction d'erreur périodique de la monture (PEC), enregistrée
+avec l'outil du constructeur, ou un autoguidage.
+
+\section{Jeu mécanique}
+
+\capture{fr-sig-jeu.pdf}
+
+\textbf{En AD} (en haut, vue zoomée sur 40~s) : l'axe part brusquement en
+avant, à environ deux fois la vitesse sidérale, gagne une dizaine de secondes
+d'arc en une seconde, puis l'asservissement le ramène en trois secondes, avec un
+léger dépassement. Tout est rentré en une dizaine de secondes. Rien sur le
+sismomètre au même instant : la cause est dans la monture. Isolé, c'est un
+accident ; répété, c'est mécanique. Ce profil exact a été relevé en 2020 sur
+une GM3000 ; la cause, dans le système de rattrapage de jeu, a été corrigée par
+le constructeur.
+
+\textbf{En DÉC} (en bas) : après un dither dans le sens opposé au précédent,
+l'axe n'atteint pas sa nouvelle position d'un coup. Il reste en retrait, puis
+la rejoint lentement en une à deux minutes. Les dithers dans le même sens que
+le précédent, eux, sont nets.
+
+Remède : en DÉC, un léger déséquilibre volontaire garde les dentures en
+appui ; certains séquenceurs (NINA notamment) savent ne dithérer qu'en AD. Si
+le défaut persiste, le signaler au constructeur (section~\ref{sec:dossier}).
+
+\section{Vent et vibrations}
+
+\capture{fr-sig-vent.pdf}
+
+Des salves aléatoires, en AD et en DÉC à la fois, \emph{au même instant} que
+le sismomètre. Le $\sigma$ glissant monte pendant la rafale puis redescend à
+son niveau de base. La fenêtre FFT montre des pics larges qui changent d'une
+minute à l'autre. Ce n'est pas la monture : abri, pare-vent, tube plus court
+ou plus lourd, ou simplement des poses à écarter.
+
+Sans sismomètre, le critère reste la simultanéité : un coup de vent agit sur
+les deux axes ensemble, un défaut mécanique d'un axe sur cet axe seul.
+
+\section{Câble qui tire}
+
+\capture{fr-sig-cable.pdf}
+
+Une dérive qui \emph{s'accélère} --- le câble se tend à mesure que l'axe
+tourne --- puis un retour brutal, souvent avec une petite oscillation, quand
+il glisse ou se libère. Le signe qui ne trompe pas : cela se reproduit au même
+angle horaire, d'une nuit à l'autre, sur la même cible. Remède : laisser du
+mou, faire passer les câbles près des axes, ou par l'intérieur de la monture.
+
+\section{Déséquilibre}
+
+Une monture à encodeurs comme les 10Micron compense un déséquilibre modéré,
+et le suivi n'en montre presque rien. Il se trahit plutôt d'un seul côté du
+méridien : jitter plus élevé, dithers qui dépassent ou mettent plus longtemps
+à se stabiliser (« non stabilisé » dans le rapport). Comparer, dans le rapport
+de nuit, les cibles prises avant et après le retournement. Remède : rééquilibrer
+les deux axes, instrument et accessoires en place.
+
+\section{Constituer un dossier}
+\label{sec:dossier}
+
+Un défaut qui revient se démontre avec des enregistrements, pas avec une
+impression. Garder, pour chaque nuit concernée :
+
+\begin{itemize}
+  \item les fichiers de la session (\texttt{.dat}, \texttt{.dti}, \texttt{.fft},
+  \texttt{.env}, \texttt{.log}) et le rapport de nuit ;
+  \item les graphes exportés, qui montrent l'événement tel qu'on l'a vu ;
+  \item l'heure de chaque événement, à la seconde, prise sur la monture : le
+  constructeur la retrouvera dans son propre journal ;
+  \item le vent, la température, ce qui a été touché ou déplacé ce soir-là ;
+  \item une nuit de comparaison sans le défaut, si possible.
+\end{itemize}
+
+\begin{info}
+Plusieurs signatures du même profil, à des heures précises, sur plusieurs
+nuits, valent mieux qu'une longue explication. C'est ainsi que la cause du jeu de la
+GM3000 citée plus haut a pu être trouvée.
+\end{info}
 
 % ─────────────────────────────────────────────────────────────────
 \chapter{Les fichiers et le rapport de nuit}

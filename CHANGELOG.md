@@ -6,6 +6,16 @@ behaviour changes, the patch number when only a defect is fixed.
 
 Figures quoted below were measured on real sessions, not estimated.
 
+## Unreleased
+
+- Manual: new chapter *Recognising a fault*, illustrated with signatures drawn
+  in MountMonitor's colours (healthy night, worm periodic error, backlash in RA
+  and DEC, wind, cable snag), the image scale, what jitter does to the star
+  size (in quadrature with the seeing) and what a periodic error smears over
+  one exposure, imbalance, and what to keep to report a recurring fault.
+  Reading a spectrum: harmonics, peak against peak-to-peak. Figures made by
+  `docs/manuel/figures_lecture.py` from synthetic signals.
+
 ## 4.5.8 — 2026-11-24
 
 - FFT window, period domain: vertical bars and a sawtooth on long spectra

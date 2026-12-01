@@ -305,6 +305,10 @@ Een scherpe piek bij een stabiele periode wijst op een periodieke fout. Een vlak
 spectrum betekent dat er geen aantoonbare is --- het geval van de
 10Micron-monteringen na correctie. Brede, zwervende pieken zijn ruis, meestal
 wind.
+Een licht ovale worm voegt \textbf{harmonischen} toe bij de helft en een derde
+van zijn periode. De getoonde amplitude is de \emph{piek}: de ster verplaatst
+zich het dubbele. Wat een periodieke fout op een opname kost, wordt berekend
+in hoofdstuk~\ref{ch:signatures}.
 
 Het FFT-venster wordt beschreven in hoofdstuk~\ref{ch:fftwin}.
 
@@ -944,6 +948,165 @@ lezing fout, niet de montering. \\
 \bottomrule
 \end{tabularx}
 \end{center}
+
+Mechanische fouten en hun signaturen op het scherm worden getoond in
+hoofdstuk~\ref{ch:signatures}.
+
+% ─────────────────────────────────────────────────────────────────
+\chapter{Een fout herkennen}
+\label{ch:signatures}
+
+Hoofdstuk~\ref{ch:errors} somt op wat het volgen verslechtert; dit hoofdstuk
+laat zien hoe elke oorzaak er op het scherm uitziet, en wat ze op een opname
+kost. De voorbeelden zijn synthetische signalen met een bekende oorzaak,
+getekend in de kleuren van MountMonitor: magenta RK, rood DEC, blauw de
+glijdende $\sigma$, wit de seismometer, groen de tolerantie.
+
+\section{Wat een boogseconde op uw opnamen waard is}
+
+Een afwijking beoordeelt men alleen tegen de beeldschaal, die afhangt van de
+brandpuntsafstand en de pixelgrootte:
+
+\begin{formula}
+\[
+\text{beeldschaal (\arcsec/pixel)} = 206{,}265 \times
+\frac{\text{pixel (µm)}}{\text{brandpuntsafstand (mm)}}
+\]
+Met pixels van 3,76~µm: 0,39\arcsec/pixel bij 2000~mm, 0,78 bij 1000~mm,
+1,55 bij 500~mm.
+\end{formula}
+
+\textbf{Jitter} telt zijn grootte niet op bij de ster: hij telt
+\emph{kwadratisch} op bij de seeing. Daarom valt een bescheiden jitter niet op.
+
+\begin{formula}
+\[
+\text{FWHM}_{\text{opname}} = \sqrt{\text{FWHM}_{\text{seeing}}^2 + (2{,}355\,\sigma)^2}
+\]
+Bij een seeing van 3\arcsec: $\sigma = 0{,}3\arcsec$ geeft 3,08\arcsec{}
+(+3~\%), $\sigma = 0{,}5\arcsec$ geeft 3,22\arcsec{} (+7~\%),
+$\sigma = 1\arcsec$ geeft 3,81\arcsec{} (+27~\%). Zolang de jitter onder een
+zesde van de seeing blijft, groeit de ster minder dan 10~\%.
+\end{formula}
+
+Een \textbf{periodieke fout} verplaatst de ster tijdens de opname, des te meer
+naarmate de opname lang is ten opzichte van de periode:
+
+\begin{formula}
+\[
+\text{maximale uitsmering} = 2A \,\sin\!\left(\pi \,\frac{t}{P}\right)
+\qquad (t \le P/2)
+\]
+$A$ is de piekamplitude uit het FFT-venster, $P$ de periode, $t$ de
+belichtingstijd. Voor $A = 1{,}5\arcsec$ en $P = 480$~s: 1,15\arcsec{} over
+een opname van 60~s, 2,77\arcsec{} over 180~s. Voorbij $P/2$ is de uitsmering
+$2A$, de volledige top-tot-top.
+\end{formula}
+
+\section{Een gezonde nacht}
+
+\capture{nl-sig-normal.pdf}
+
+Een trap: elke dither verplaatst de curve, die daarna haar nieuwe positie
+houdt. De glijdende $\sigma$ stijgt kort bij elke trede --- het venster
+overspant de beweging --- en zakt dan terug naar hetzelfde basisniveau, hier
+0,2\arcsec. Verder gaat niets buiten de tolerantie, en het FFT-venster toont
+geen scherpe piek. Dat basisniveau, tussen de treden, bepaalt het oordeel.
+
+\section{Periodieke fout van de wormschroef}
+
+\capture{nl-sig-vis.pdf}
+
+Een regelmatige schommeling in RK, met dezelfde periode de hele nacht. In het
+FFT-venster een scherpe piek bij de periode van de worm, vaak met zwakkere
+\textbf{harmonischen} bij $P/2$ en $P/3$: een licht ovale worm draait twee
+keer per omwenteling. De getoonde amplitude is de \emph{piek}; de totale
+verplaatsing van de ster is het dubbele.
+
+\begin{tip}
+Om een periode $P$ te zien, analyseer minstens $3P$ tot $4P$ (instelling
+\emph{Geanalyseerd}). Over een kortere duur worden lange perioden niet
+opgelost: het spectrum vormt een brede bult die naar rechts oploopt, zonder
+piek. Dat is geen fout van de montering, alleen een gebrek aan gegevens.
+\end{tip}
+
+Oplossing: de correctie van de periodieke fout van de montering (PEC),
+opgenomen met het hulpmiddel van de fabrikant, of autoguiding.
+
+\section{Mechanische speling}
+
+\capture{nl-sig-jeu.pdf}
+
+\textbf{In RK} (boven, ingezoomd op 40~s): de as schiet plots vooruit, met
+ongeveer tweemaal de siderische snelheid, wint een tiental boogseconden in één
+seconde, waarna de servo haar in drie seconden terughaalt, met een lichte
+doorschot. Na een tiental seconden is alles terug. Niets op de seismometer op
+hetzelfde ogenblik: de oorzaak zit in de montering. Eén keer is een toeval;
+herhaald is het mechanisch. Precies dit profiel werd in 2020 opgemeten op een
+GM3000; de oorzaak, in het spelingsysteem, werd door de fabrikant verholpen.
+
+\textbf{In DEC} (onder): na een dither in de andere richting dan de vorige
+bereikt de as haar nieuwe positie niet in één keer. Ze blijft achter en kruipt
+er dan in één tot twee minuten naartoe. Dithers in dezelfde richting als de
+vorige zijn wel scherp.
+
+Oplossing: in DEC houdt een lichte, bewuste onbalans de tanden tegen elkaar;
+sommige sequencers (waaronder NINA) kunnen alleen in RK ditheren. Blijft de
+fout, meld ze dan aan de fabrikant (sectie~\ref{sec:dossier}).
+
+\section{Wind en trillingen}
+
+\capture{nl-sig-vent.pdf}
+
+Willekeurige uitschieters, in RK en DEC samen, \emph{op hetzelfde ogenblik}
+als de seismometer. De glijdende $\sigma$ stijgt tijdens de windstoot en zakt
+dan terug naar zijn basisniveau. Het FFT-venster toont brede pieken die van
+minuut tot minuut veranderen. Dit is niet de montering: beschutting,
+windscherm, een kortere of zwaardere tubus, of gewoon opnamen om te schrappen.
+
+Zonder seismometer blijft gelijktijdigheid het criterium: een windstoot werkt
+op beide assen tegelijk, een mechanische fout van een as op die as alleen.
+
+\section{Een kabel die trekt}
+
+\capture{nl-sig-cable.pdf}
+
+Een drift die \emph{versnelt} --- de kabel spant naarmate de as draait --- en
+dan een plotse terugkeer, vaak met een kleine schommeling, wanneer hij
+wegglijdt of losschiet. Het onmiskenbare teken: het herhaalt zich bij dezelfde
+uurhoek, nacht na nacht, op hetzelfde object. Oplossing: speling laten, de
+kabels dicht bij de assen leiden, of door de montering.
+
+\section{Onbalans}
+
+Een montering met encoders zoals een 10Micron compenseert een matige onbalans,
+en het volgen laat er bijna niets van zien. Ze verraadt zich eerder aan één
+kant van de meridiaan: hogere jitter, dithers die doorschieten of langer nodig
+hebben om te stabiliseren (``niet gestabiliseerd'' in het rapport). Vergelijk
+in het nachtrapport de objecten van voor en na de meridiaanomslag. Oplossing:
+beide assen opnieuw balanceren, met instrument en toebehoren op hun plaats.
+
+\section{Een dossier samenstellen}
+\label{sec:dossier}
+
+Een terugkerende fout bewijst men met opnamen, niet met een indruk. Bewaar
+voor elke betrokken nacht:
+
+\begin{itemize}
+  \item de sessiebestanden (\texttt{.dat}, \texttt{.dti}, \texttt{.fft},
+  \texttt{.env}, \texttt{.log}) en het nachtrapport;
+  \item de geëxporteerde grafieken, die het voorval tonen zoals men het zag;
+  \item het tijdstip van elk voorval, tot op de seconde, van de montering: de
+  fabrikant vindt het terug in haar eigen logboek;
+  \item de wind, de temperatuur, wat die avond werd aangeraakt of verplaatst;
+  \item zo mogelijk een vergelijkingsnacht zonder de fout.
+\end{itemize}
+
+\begin{info}
+Meerdere signaturen van dezelfde vorm, op precieze tijdstippen, over meerdere
+nachten, zeggen meer dan een lange uitleg. Zo kon de oorzaak van de speling van
+de hierboven genoemde GM3000 worden gevonden.
+\end{info}
 
 % ─────────────────────────────────────────────────────────────────
 \chapter{De bestanden en het nachtrapport}

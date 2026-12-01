@@ -4,7 +4,8 @@
     python3 docs/manuel/compiler.py [en fr nl]      (from the repository root)
 
 Sources: docs/manuel/{en,fr,nl}.tex, corps_*.tex, preambule.tex, titre.tex;
-real screenshots: docs/manuel/captures/ (made by captures.py). Outputs:
+real screenshots: docs/manuel/captures/ (made by captures.py), and the
+fault signatures (made by figures_lecture.py). Outputs:
 docs/manual_{en,fr,nl}.pdf, shipped with the program and opened by
 Help > Manual. pdflatex twice (table of contents), then the temporary
 files are removed.
