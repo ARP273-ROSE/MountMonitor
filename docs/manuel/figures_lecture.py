@@ -141,7 +141,7 @@ def main():
         save(fig, lg, "vis")
 
         # 3. Backlash, RA: the axis jumps ahead in one second, is pulled back
-        #    in three, overshoots, settles in about ten (the 2020 case).
+        #    in three, overshoots, settles in about ten.
         fig, (ax, axd) = figure(2)
         v = jitter(n, 0.2, 3)
         t0 = 840.0
