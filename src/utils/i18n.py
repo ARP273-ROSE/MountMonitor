@@ -872,6 +872,12 @@ TX = {
         "fr": "Vous utilisez la dernière version ({version}).",
     "nl": "U gebruikt de nieuwste versie ({version}).",
 },
+    "update_unverified": {
+        "en": "Could not check for a version newer than {version}.\n\nCheck your connection, or open the download page.",
+        "fr": "Impossible de vérifier s'il existe une version plus récente que la {version}.\n\nVérifiez votre connexion, ou ouvrez la page de téléchargement.",
+        "nl": "Kan niet controleren of er een nieuwere versie dan {version} is.\n\nControleer uw verbinding of open de downloadpagina.",
+    },
+    "update_open_page": {"en": "Open the download page", "fr": "Ouvrir la page de téléchargement", "nl": "Downloadpagina openen"},
     "update_changelog": {"en": "Changelog", "fr": "Notes de version", "nl": "Wijzigingen"},
     "update_failed": {
         "en": "Update failed. Please try again or download manually.",

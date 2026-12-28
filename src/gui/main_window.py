@@ -2849,11 +2849,14 @@ class MainWindow(QMainWindow):
             try:
                 if updater.is_packaged():
                     found = updater.check(self._version)
+                    if not found and updater.DERNIERE_ERREUR:
+                        found = {'erreur': updater.DERNIERE_ERREUR}
                 elif manual:
                     found = 'sources'
-            except Exception:
+            except Exception as e:
                 logger.debug("Update check failed",
                              exc_info=True)
+                found = {'erreur': str(e) or type(e).__name__}
             self.update_found.emit((found, manual))
 
         threading.Thread(target=_query, daemon=True,
@@ -2870,6 +2873,11 @@ class MainWindow(QMainWindow):
                 T("tt_upd_source"))
             return
 
+        if found and 'erreur' in found:
+            if manual:
+                self._show_update_unverified(found['erreur'])
+            return
+
         if not found:
             if manual:
                 QMessageBox.information(
@@ -2878,6 +2886,22 @@ class MainWindow(QMainWindow):
             return
 
         self._show_update_dialog(found)
+
+    def _show_update_unverified(self, error: str):
+        """The check itself failed (network, refused certificate...): never
+        reported as "up to date"."""
+        from PyQt6.QtCore import QUrl
+        from PyQt6.QtGui import QDesktopServices
+        box = QMessageBox(QMessageBox.Icon.Warning, T("menu_check_updates"),
+                          T("update_unverified").format(version=self._version),
+                          parent=self)
+        box.setDetailedText(error)
+        page = box.addButton(T("update_open_page"), QMessageBox.ButtonRole.AcceptRole)
+        box.addButton(QMessageBox.StandardButton.Close)
+        box.exec()
+        if box.clickedButton() is page:
+            QDesktopServices.openUrl(QUrl(
+                f"https://github.com/{updater.REPO}/releases/latest"))
 
     def _show_update_dialog(self, release_info: dict):
         """Show update available dialog with changelog."""

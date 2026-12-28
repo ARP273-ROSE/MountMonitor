@@ -50,6 +50,13 @@ TEXTES = {
     'maj_a_jour': {'fr': "Vous avez la dernière version ({v}).",
                    'en': "You have the latest version ({v}).",
                    'nl': "U hebt de nieuwste versie ({v})."},
+    'maj_non_verifiee': {
+        'fr': "Impossible de vérifier s'il existe une version plus récente que "
+              "la {v}.\n\nVérifiez votre connexion, ou ouvrez la page de téléchargement.",
+        'en': "Could not check for a version newer than {v}.\n\n"
+              "Check your connection, or open the download page.",
+        'nl': "Kan niet controleren of er een nieuwere versie dan {v} is.\n\n"
+              "Controleer uw verbinding of open de downloadpagina."},
     'maj_dispo': {'fr': "La version {v} est disponible (vous avez la {c}).",
                   'en': "Version {v} is available (you have {c}).",
                   'nl': "Versie {v} is beschikbaar (u hebt {c})."},
@@ -303,15 +310,34 @@ class AideKit(QObject):
             try:
                 import updater
                 info = updater.check(self.version)
-            except Exception:                 # ne jamais faire tomber l'app
-                info = None
+                if not info and updater.DERNIERE_ERREUR:
+                    info = {'erreur': updater.DERNIERE_ERREUR}
+            except Exception as e:            # ne jamais faire tomber l'app
+                info = {'erreur': str(e) or type(e).__name__}
             self._resultat_maj.emit(info, manuel)
 
         self._fil_maj = threading.Thread(target=_fil, daemon=True,
                                          name=f'{self.nom_fil}-maj')
         self._fil_maj.start()
 
+    def _maj_non_verifiee(self, erreur: str) -> None:
+        """« Impossible de vérifier » n'est pas « à jour » (réseau coupé,
+        certificat refusé…) : le dire, et donner la page de téléchargement."""
+        import updater
+        box = QMessageBox(QMessageBox.Icon.Warning, self.t('maj_titre'),
+                          self.t('maj_non_verifiee', v=self.version), parent=self.fenetre)
+        box.setDetailedText(erreur)
+        page = box.addButton(self.t('maj_page'), QMessageBox.ButtonRole.AcceptRole)
+        box.addButton(self.t('maj_plus_tard'), QMessageBox.ButtonRole.RejectRole)
+        box.exec()
+        if box.clickedButton() is page:
+            QDesktopServices.openUrl(QUrl(f"https://github.com/{updater.REPO}/releases/latest"))
+
     def _sur_resultat_maj(self, info, manuel: bool) -> None:
+        if info and 'erreur' in info:
+            if manuel:
+                self._maj_non_verifiee(info['erreur'])
+            return
         if not info:
             if manuel:
                 QMessageBox.information(self.fenetre, self.t('maj_titre'),
